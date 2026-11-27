@@ -1,9 +1,9 @@
 #pragma once
 #include <CANLibrary.h>
-#include "CanObj/CanBlockInfo.hpp"
-#include "CanObj/CanBlockCfg.hpp"
-#include "CanObj/CanInfoParam.hpp"
-#include "CanObj/CanStreamObj.hpp"
+#include <CanObj/CanBlockInfo.hpp>
+#include <CanObj/CanBlockCfg.hpp>
+#include <CanObj/CanInfoParamPtr.hpp>
+#include <CanObj/CanStreamObj.hpp>
 #include "CanObj/CanLowVoltageMinMax.hpp"
 #include "CANFunc.h"
 #include <DrakePinD.hpp>
@@ -29,25 +29,25 @@ namespace CANLib
 	auto &data1 = BMSLogic::Bms.common_obj[BMSLogic::BMS_1].data;
 	auto &data2 = BMSLogic::Bms.common_obj[BMSLogic::BMS_2].data;
 	
-	CanInfoParam<int16_t>  obj_high_current_1(CAN_BASE_ID+4, 1000, &data1.current_pwr);
-	CanInfoParam<int16_t>  obj_high_current_2(CAN_BASE_ID+5, 1000, &data2.current_pwr);
-	CanInfoParam<uint8_t>  obj_battery_percent_1(CAN_BASE_ID+6, 10000, &data1.percent);
-	CanInfoParam<uint8_t>  obj_battery_percent_2(CAN_BASE_ID+7, 10000, &data2.percent);
+	CanInfoParamPtr<int16_t>  obj_high_current_1(CAN_BASE_ID+4, 1000, &data1.current_pwr);
+	CanInfoParamPtr<int16_t>  obj_high_current_2(CAN_BASE_ID+5, 1000, &data2.current_pwr);
+	CanInfoParamPtr<uint8_t>  obj_battery_percent_1(CAN_BASE_ID+6, 10000, &data1.percent);
+	CanInfoParamPtr<uint8_t>  obj_battery_percent_2(CAN_BASE_ID+7, 10000, &data2.percent);
 
-	CanInfoParam<int16_t>  obj_battery_power_1(CAN_BASE_ID+8, 250, &data1.power_pwr);
-	CanInfoParam<int16_t>  obj_battery_power_2(CAN_BASE_ID+9, 250, &data2.power_pwr);
-	//CanInfoParam<int8_t>   obj_battery_state_1(CAN_BASE_ID+10, CAN_TIMER_DISABLED, 300);
-	//CanInfoParam<int8_t>   obj_battery_state_2(CAN_BASE_ID+11, CAN_TIMER_DISABLED, 300);
-	CanInfoParam<uint16_t> obj_high_voltage_1(CAN_BASE_ID+12, 1000, &data1.voltage_pwr);
-	CanInfoParam<uint16_t> obj_high_voltage_2(CAN_BASE_ID+13, 1000, &data2.voltage_pwr);
+	CanInfoParamPtr<int16_t>  obj_battery_power_1(CAN_BASE_ID+8, 250, &data1.power_pwr);
+	CanInfoParamPtr<int16_t>  obj_battery_power_2(CAN_BASE_ID+9, 250, &data2.power_pwr);
+	//CanInfoParamPtr<int8_t>   obj_battery_state_1(CAN_BASE_ID+10, CAN_TIMER_DISABLED, 300);
+	//CanInfoParamPtr<int8_t>   obj_battery_state_2(CAN_BASE_ID+11, CAN_TIMER_DISABLED, 300);
+	CanInfoParamPtr<uint16_t> obj_high_voltage_1(CAN_BASE_ID+12, 1000, &data1.voltage_pwr);
+	CanInfoParamPtr<uint16_t> obj_high_voltage_2(CAN_BASE_ID+13, 1000, &data2.voltage_pwr);
 	CanLowVoltageMinMax obj_low_voltage_min_max_1(CAN_BASE_ID+14, 5000, &data1.cell_vmin_volt, &data1.cell_vmax_volt, &data1.cell_vmin_num, &data1.cell_vmax_num);
 	CanLowVoltageMinMax obj_low_voltage_min_max_2(CAN_BASE_ID+15, 5000, &data2.cell_vmin_volt, &data2.cell_vmax_volt, &data2.cell_vmin_num, &data2.cell_vmax_num);
-	CanStream<uint16_t> obj_low_voltage_batt_1(CAN_BASE_ID+16, data1.cell_voltage, BMSANT::CellsNumber);
-	CanStream<uint16_t> obj_low_voltage_batt_2(CAN_BASE_ID+17, data2.cell_voltage, BMSANT::CellsNumber);
-	CanInfoParam<int8_t> obj_max_temperature_1(CAN_BASE_ID+18, 5000, &max_temp[0]);
-	CanInfoParam<int8_t> obj_max_temperature_2(CAN_BASE_ID+19, 5000, &max_temp[1]);
-	CanStreamObj<int8_t, BMSANT::TempsNumber+16> obj_temperature_1(CAN_BASE_ID+20);
-	CanStreamObj<int8_t, BMSANT::TempsNumber+16> obj_temperature_2(CAN_BASE_ID+21);
+	CanStream<uint16_t> obj_low_voltage_batt_1(CAN_BASE_ID+16, data1.cell_voltage, BMSANT::CellsNumber, 0);
+	CanStream<uint16_t> obj_low_voltage_batt_2(CAN_BASE_ID+17, data2.cell_voltage, BMSANT::CellsNumber, 0);
+	CanInfoParamPtr<int8_t> obj_max_temperature_1(CAN_BASE_ID+18, 5000, &max_temp[0]);
+	CanInfoParamPtr<int8_t> obj_max_temperature_2(CAN_BASE_ID+19, 5000, &max_temp[1]);
+	CanStreamObj<int8_t, BMSANT::TempsNumber+16> obj_temperature_1(CAN_BASE_ID+20, OneWireTSensor::NO_VALID_TEMP8);
+	CanStreamObj<int8_t, BMSANT::TempsNumber+16> obj_temperature_2(CAN_BASE_ID+21, OneWireTSensor::NO_VALID_TEMP8);
 	
 	
 	void CAN_Enable()
