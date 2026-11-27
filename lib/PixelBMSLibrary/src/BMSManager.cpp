@@ -47,12 +47,3 @@ void BMSManager::DataTx(uint8_t idx, const uint8_t *raw, const uint8_t length)
 	
 	return;
 }
-
-void BMSManager::ResetCommonData(uint8_t idx)
-{
-	if(idx >= _max_dev) return;
-	
-	memset(&common_obj[idx], 0x00, sizeof(common_obj[idx]));
-	
-	return;
-}

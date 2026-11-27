@@ -32,35 +32,36 @@ class BMSAnt : public BMSDeviceInterface
 		
 		virtual void Tick(uint32_t &time) override
 		{
+			
+			// Объект-хранилище данных бмс
+			BMSData::BMSDataObj &bms_data = _manager->bms_data[_idx];
+			
 			if(_ready == true)
 			{
 				_ready = false;
 				_Barrier();
-			
-				// Т.к. данные представлены в формате big-endian, обращаем массив для просторы работы
-				array_reverse(_data, sizeof(_data));
 
 				_PostProcessing();
-
+				
 				{
-					// Напихиваем полезные данные в общий объект
-					BMSManagerData::common_data_t *common_data = &_manager->common_obj[_idx].data;
-					
-					common_data->current_pwr = data->total_current;
-					common_data->percent = data->capacity_percent;
-					common_data->power_pwr = data->total_power;
-					common_data->voltage_pwr = data->total_voltage;
-					common_data->cell_vmin_volt = data->cell_vmin_volt;
-					common_data->cell_vmax_volt = data->cell_vmax_volt;
-					common_data->cell_delta_volt = data->cell_vmax_volt - data->cell_vmin_volt;
-					common_data->cell_vmin_num = data->cell_vmin_num;
-					common_data->cell_vmax_num = data->cell_vmax_num;
-					memcpy(common_data->cell_voltage, data->cell_voltage, sizeof(data->cell_voltage));
-					
+					bms_data.data.current_pwr = data->total_current;
+					bms_data.data.percent = data->capacity_percent;
+					bms_data.data.power_pwr = data->total_power;
+					bms_data.data.voltage_pwr = data->total_voltage;
+					bms_data.data.cell_vmin_volt = data->cell_vmin_volt;
+					bms_data.data.cell_vmax_volt = data->cell_vmax_volt;
+					bms_data.data.cell_delta_volt = data->cell_vmax_volt - data->cell_vmin_volt;
+					bms_data.data.cell_vmin_num = data->cell_vmin_num;
+					bms_data.data.cell_vmax_num = data->cell_vmax_num;
+					memcpy(bms_data.data.cell_voltage, data->cell_voltage, sizeof(data->cell_voltage));
+
 					_alarm = (data->status_charge_fet > 1 || data->status_dcharge_fet > 1);
 					_error.code = (_alarm == true) ? ERROR_CTRL : ERROR_NONE;
 					#warning Add return status_* code
-
+					
+					bms_data.data.stat_charge = data->status_charge_fet;
+					bms_data.data.stat_discharge = data->status_dcharge_fet;
+					
 					if(_callback_ready != nullptr)
 					{
 						_callback_ready(data);
@@ -83,7 +84,7 @@ class BMSAnt : public BMSDeviceInterface
 
 			if(_request_try_count > REQUEST_TRY_MAX)
 			{
-				_manager->ResetCommonData(_idx);
+				bms_data.Clear();
 				_error.code = ERROR_LOST;
 				_alarm = false;
 			}
@@ -133,8 +134,10 @@ class BMSAnt : public BMSDeviceInterface
 		
 		void _PostProcessing()
 		{
-			BMSANT::packet_raw_reverse_t *data = (BMSANT::packet_raw_reverse_t *) _data;
+			// Т.к. данные представлены в формате big-endian, обращаем массив для просторы работы
+			array_reverse(_data, sizeof(_data));
 			
+			BMSANT::packet_raw_reverse_t *data = (BMSANT::packet_raw_reverse_t *) _data;
 			array_reverse(data->cell_voltage, BMSANT::CellsNumber);
 			array_reverse(data->temperature, BMSANT::TempsNumber);
 			

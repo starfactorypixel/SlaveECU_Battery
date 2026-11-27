@@ -16,8 +16,7 @@ class BMSManager
 		BMSManager(callback_tx_t tx, callback_error_t error) : _callback_tx(tx), _callback_error(error)
 		{
 			memset(_device, 0x00, sizeof(_device));
-			memset(common_obj, 0x00, sizeof(common_obj));
-			
+
 			return;
 		}
 		
@@ -25,13 +24,8 @@ class BMSManager
 		void Tick(uint32_t &time);
 		void DataRx(uint8_t idx, const uint8_t *raw, const uint8_t length);
 		void DataTx(uint8_t idx, const uint8_t *raw, const uint8_t length);
-		void ResetCommonData(uint8_t idx);
-
-		struct common_obj_t
-		{
-			BMSManagerData::common_data_t data;
-			bool ready;
-		} common_obj[_max_dev];
+		
+		BMSData::BMSDataObj bms_data[_max_dev];
 		
 	private:
 		

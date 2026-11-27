@@ -26,8 +26,8 @@ namespace CANLib
 	CanBlockInfo obj_block_info(CAN_BASE_ID+0, OnStaticInfoReq, OnDynamicInfoReq);
 	CanBlockCfg obj_block_cfg(CAN_BASE_ID+1, OnCfgSaveReset, block_cfg_table, block_cfg_table_count);
 
-	auto &data1 = BMSLogic::Bms.common_obj[BMSLogic::BMS_1].data;
-	auto &data2 = BMSLogic::Bms.common_obj[BMSLogic::BMS_2].data;
+	auto &data1 = BMSLogic::Bms.bms_data[BMSLogic::BMS_1].data;
+	auto &data2 = BMSLogic::Bms.bms_data[BMSLogic::BMS_2].data;
 	
 	CanInfoParamPtr<int16_t>  obj_high_current_1(CAN_BASE_ID+4, 1000, &data1.current_pwr);
 	CanInfoParamPtr<int16_t>  obj_high_current_2(CAN_BASE_ID+5, 1000, &data2.current_pwr);
