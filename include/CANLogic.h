@@ -40,8 +40,8 @@ namespace CANLib
 	//CanInfoParamPtr<int8_t>   obj_battery_state_2(CAN_BASE_ID+11, CAN_TIMER_DISABLED, 300);
 	CanInfoParamPtr<uint16_t> obj_high_voltage_1(CAN_BASE_ID+12, 1000, &data1.voltage_pwr);
 	CanInfoParamPtr<uint16_t> obj_high_voltage_2(CAN_BASE_ID+13, 1000, &data2.voltage_pwr);
-	CanLowVoltageMinMax obj_low_voltage_min_max_1(CAN_BASE_ID+14, 5000, &data1.cell_vmin_volt, &data1.cell_vmax_volt, &data1.cell_vmin_num, &data1.cell_vmax_num);
-	CanLowVoltageMinMax obj_low_voltage_min_max_2(CAN_BASE_ID+15, 5000, &data2.cell_vmin_volt, &data2.cell_vmax_volt, &data2.cell_vmin_num, &data2.cell_vmax_num);
+	CanLowVoltageMinMax obj_low_voltage_min_max_1(CAN_BASE_ID+14, 5000, &data1.cell_vmin_num, &data1.cell_vmin_volt, &data1.cell_vmax_num, &data1.cell_vmax_volt);
+	CanLowVoltageMinMax obj_low_voltage_min_max_2(CAN_BASE_ID+15, 5000, &data2.cell_vmin_num, &data2.cell_vmin_volt, &data2.cell_vmax_num, &data2.cell_vmax_volt);
 	CanStream<uint16_t> obj_low_voltage_batt_1(CAN_BASE_ID+16, data1.cell_voltage, BMSANT::CellsNumber, 0);
 	CanStream<uint16_t> obj_low_voltage_batt_2(CAN_BASE_ID+17, data2.cell_voltage, BMSANT::CellsNumber, 0);
 	CanInfoParamPtr<int8_t> obj_max_temperature_1(CAN_BASE_ID+18, 5000, &max_temp[0]);

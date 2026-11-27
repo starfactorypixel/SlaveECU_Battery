@@ -6,75 +6,83 @@
 
 class CanLowVoltageMinMax : public CANObjectBase
 {
-    struct __attribute__((packed)) request_t { uint8_t fId; };
-    struct __attribute__((packed)) timer_t { uint8_t fId = CAN_FUNC_TIMER_NORMAL; uint16_t val[2]; uint8_t num[2]; };
-    struct __attribute__((packed)) event_ok_t { uint8_t fId = CAN_FUNC_EVENT_OK; uint16_t val[2]; uint8_t num[2]; };
-    
-    using function_classifier_t = uint8_t (*)(uint8_t idx, uint16_t value);
-    
-    public:
+	static constexpr uint8_t group_count = 2;
+	
+	struct __attribute__((packed)) request_t { uint8_t fId; };
+	struct __attribute__((packed)) timer_t { uint8_t fId = CAN_FUNC_TIMER_NORMAL; uint8_t min_num; uint16_t min_mv; uint8_t max_num; uint16_t max_mv; };
+	struct __attribute__((packed)) event_ok_t { uint8_t fId = CAN_FUNC_EVENT_OK; uint8_t min_num; uint16_t min_mv; uint8_t max_num; uint16_t max_mv; };
+	
+	using function_classifier_t = uint8_t (*)(uint8_t idx, uint16_t value);
+	
+	public:
 
-        CanLowVoltageMinMax(can_object_id_t id, uint16_t timer, const uint16_t *val0, const uint16_t *val1, const uint8_t *num0, const uint8_t *num1) : CANObjectBase(id), _value_ptr{val0, val1}, _number_ptr{num0, num1}
-        {           
-            this->SetTimerPeriod(timer);
-            
-            return;
-        }
+		CanLowVoltageMinMax(can_object_id_t id, uint16_t timer, const uint8_t *min_num, const uint16_t *min_mv, const uint8_t *max_num, const uint16_t *max_mv) : CANObjectBase(id), 
+			_nums_ptr{min_num, max_num}, _mv_ptr{min_mv, max_mv}
+		{           
+			this->SetTimerPeriod(timer);
+			
+			return;
+		}
 
-        void SetValueClassifier(function_classifier_t function)
-        {
-            _FuncClassifier = function;
-            
-            return;
-        }
-        
-    protected:
-        virtual void OnTick(uint32_t time) noexcept override
-        {
-            return;
-        }
+		void SetValueClassifier(function_classifier_t function)
+		{
+			_FuncClassifier = function;
+			
+			return;
+		}
+		
+	protected:
+		virtual void OnTick(uint32_t time) noexcept override
+		{
+			return;
+		}
 
-        virtual void OnProcessFrame(can_frame_t &can_frame) noexcept override
-        {
-            uint8_t fId = can_frame.raw_data[0];
-            switch(fId)
-            {
-                case CAN_FUNC_REQUEST_IN:
-                {
-                    event_ok_t answer = {};
-                    answer.val[0] = *_value_ptr[0];
-                    answer.val[1] = *_value_ptr[1];
-                    answer.num[0] = *_number_ptr[0];
-                    answer.num[1] = *_number_ptr[1];
-                    this->SendFrame((uint8_t *)&answer, sizeof(answer));
-                    
-                    break;
-                }
-            }
+		virtual void OnProcessFrame(can_frame_t &can_frame) noexcept override
+		{
+			uint8_t fId = can_frame.raw_data[0];
+			switch(fId)
+			{
+				case CAN_FUNC_REQUEST_IN:
+				{
+					event_ok_t answer = {};
+					answer.min_num = *_nums_ptr[0];
+					answer.min_mv  = *_mv_ptr[0];
+					answer.max_num = *_nums_ptr[1];
+					answer.max_mv  = *_mv_ptr[1];
+					this->SendFrame((uint8_t *)&answer, sizeof(answer));
+					
+					break;
+				}
+			}
 
-            return;
-        }
+			return;
+		}
 
-        virtual void OnTimer() noexcept override
-        {
-            timer_t answer = {};
-            
-            for(uint8_t i = 0; i < 2; ++i)
-            {
-                const uint16_t val = *_value_ptr[i];
-                uint8_t fId = _FuncClassifier(i, val);
-                if(fId > answer.fId)
-                    answer.fId = fId;
-                answer.val[i] = val;
-                answer.num[i] = *_number_ptr[i];
-            }
-            this->SendFrame((uint8_t *)&answer, sizeof(answer));
+		virtual void OnTimer() noexcept override
+		{
+			timer_t answer = {};
+			if(_FuncClassifier != nullptr)
+			{
+				for(uint8_t i = 0; i < group_count; ++i)
+				{
+					const uint16_t val = *_mv_ptr[i];
+					uint8_t fId = _FuncClassifier(i, val);
+					if(fId > answer.fId)
+						answer.fId = fId;
+				}
+			}
+			answer.min_num = *_nums_ptr[0];
+			answer.min_mv  = *_mv_ptr[0];
+			answer.max_num = *_nums_ptr[1];
+			answer.max_mv  = *_mv_ptr[1];
+			this->SendFrame((uint8_t *)&answer, sizeof(answer));
 
-            return;
-        }
-        
-    private:
-        const uint16_t *_value_ptr[2];
-        const uint8_t *_number_ptr[2];
-        function_classifier_t _FuncClassifier = [](uint8_t idx, uint16_t value) -> uint8_t { return CAN_FUNC_TIMER_NORMAL; };
+			return;
+		}
+		
+	private:
+		
+		const uint8_t *_nums_ptr[group_count];
+		const uint16_t *_mv_ptr[group_count];
+		function_classifier_t _FuncClassifier = nullptr;
 };
